@@ -1,131 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <title>Prof. Vinícius Mello — UFBA</title>
-  <meta name="description" content="Página do Prof. Vinícius Mello (UFBA): ferramentas interativas de matemática e programação — APL.js, Guacyra, CindyJS, exercícios de Pré-Cálculo, Geometria Analítica, superfícies de Riemann, manipulação algébrica de equações (Manip) e modelagem de sólidos para impressão 3D com uma linguagem matemática (CSG).">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta charset="utf-8">
+  <title>Prof. Vinícius Mello — UFBA</title>
+  <meta name="description" content="Página do Prof. Vinícius Mello (UFBA): apps de matemática e programação (APL.js, Manip, CSG, Cauchy, Guacyra), materiais de Pré-Cálculo, Geometria Analítica e Funções Holomorfas, uma biblioteca de livros em PDF e pesquisa em superfícies de Riemann.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    html {
-      background:
-        radial-gradient(circle at 15% 0%, rgba(224, 164, 88, 0.16), transparent 45%),
-        linear-gradient(160deg, #6b4e2f 0%, #4a341e 45%, #2b1d12 100%);
-      min-height: 100%;
-    }
-
-    body {
-      font-family: 'Michroma', sans-serif;
-    }
-
-    .home-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.9rem;
-      letter-spacing: 0.04em;
-    }
-
-    .home-email {
-      font-family: 'Michroma', sans-serif;
-      font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.65);
-      letter-spacing: 0.02em;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-      margin: 22px 0 34px;
-    }
-
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 18px;
-    }
-
-    .app-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 96px;
-      padding: 18px;
-      text-align: center;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-      backdrop-filter: blur(6px);
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    }
-
-    .app-card,
-    .app-card:link,
-    .app-card:visited {
-      color: white;
-      font-weight: normal;
-      font-style: normal;
-      text-decoration: none;
-    }
-
-    .app-card:hover,
-    .app-card:active {
-      transform: translateY(-4px);
-      border-color: rgba(224, 164, 88, 0.7);
-      background: rgba(255, 255, 255, 0.1);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(224, 164, 88, 0.25);
-      color: white;
-      font-style: normal;
-    }
-
-    .app-card span {
-      font-size: 0.92rem;
-      letter-spacing: 0.03em;
-      line-height: 1.4;
-    }
-
-    .app-card small {
-      font-family: system-ui, sans-serif;
-      font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.65);
-      line-height: 1.35;
-    }
-  </style>
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <div class="home-header">
   <h1>Prof. Vinícius</h1>
   <div class="home-email">vinicius.mello@ufba.br</div>
 </div>
-<hr/>
+<nav class="site-nav" aria-label="Seções">
+  <a href="#apps">Apps</a>
+  <a href="#disciplinas">Disciplinas</a>
+  <a href="#biblioteca">Biblioteca</a>
+  <a href="#pesquisa">Pesquisa</a>
+</nav>
+<section id="apps">
+<h2>Apps</h2>
+<p class="intro">Ferramentas que rodam no navegador, sem instalar nada.</p>
 <div class="app-grid">
   <a class="app-card" href="apl.html"><span>APL.js</span><small>Linguagem APL no navegador</small></a>
-  <a class="app-card" href="guacyra.html"><span>Guacyra</span><small>Álgebra computacional em Lua</small></a>
-  <a class="app-card" href="cindyjs.html"><span>CindyJS</span><small>Editor de geometria dinâmica</small></a>
-  <a class="app-card" href="rotulador.html"><span>Rotulador de Cores</span><small>Cor média de regiões de imagens</small></a>
-  <a class="app-card" href="marpit.html"><span>Marpit</span><small>Slides em Markdown</small></a>
-  <a class="app-card" href="cofgl-wAst/asteroids/index.html"><span>Asteroids</span><small>Jogo em geometrias não euclidianas</small></a>
-  <a class="app-card" href="obscnv/index.html"><span>obscnv</span><small>Caderno reativo em JavaScript</small></a>
-  <a class="app-card" href="chuckjs.html"><span>chuck.js</span><small>Interpretador de Forth</small></a>
-  <a class="app-card" href="GA/index.html"><span>GA</span><small>Geometria Analítica interativa</small></a>
-  <a class="app-card" href="precalculo/index.html"><span>Pré-Cálculo</span><small>Exercícios com respostas</small></a>
-  <a class="app-card" href="holomorfas/index.html"><span>Funções Holomorfas</span><small>Livro, listas e Resumões</small></a>
-  <a class="app-card" href="riemann/index.html"><span>Riemann Surfaces</span><small>Curvas algébricas em ℂP²</small></a>
-  <a class="app-card" href="cauchy/index.html"><span>Cauchy</span><small>Exploração numérica com FLINT</small></a>
   <a class="app-card" href="manip/index.html"><span>Manip</span><small>Manipulação algébrica de equações</small></a>
   <a class="app-card" href="csg/index.html"><span>CSG</span><small>Modelagem de sólidos por conjuntos para impressão 3D</small></a>
+  <a class="app-card" href="cauchy/index.html"><span>Cauchy</span><small>Exploração numérica com FLINT</small></a>
+  <a class="app-card" href="guacyra.html"><span>Guacyra</span><small>Álgebra computacional em Lua</small></a>
+  <a class="app-card" href="cindyjs.html"><span>CindyJS</span><small>Editor de geometria dinâmica</small></a>
+  <a class="app-card" href="obscnv/index.html"><span>obscnv</span><small>Caderno reativo em JavaScript</small></a>
+  <a class="app-card" href="chuckjs.html"><span>chuck.js</span><small>Interpretador de Forth</small></a>
+  <a class="app-card" href="marpit.html"><span>Marpit</span><small>Slides em Markdown</small></a>
+  <a class="app-card" href="rotulador.html"><span>Rotulador de Cores</span><small>Cor média de regiões de imagens</small></a>
+  <a class="app-card" href="cofgl-wAst/asteroids/index.html"><span>Asteroids</span><small>Jogo em geometrias não euclidianas</small></a>
 </div>
+</section>
+<section id="disciplinas">
+<h2>Disciplinas</h2>
+<p class="intro">Materiais dos cursos: livros, exercícios e mesas interativas.</p>
+<div class="app-grid">
+  <a class="app-card" href="precalculo/index.html"><span>Pré-Cálculo</span><small>Exercícios com respostas</small></a>
+  <a class="app-card" href="GA/index.html"><span>Geometria Analítica</span><small>Livro, listas, slides e mesas interativas</small></a>
+  <a class="app-card" href="holomorfas/index.html"><span>Funções Holomorfas</span><small>Livro, listas e Resumões de Variáveis Complexas</small></a>
+</div>
+</section>
+<section id="biblioteca">
+<h2>Biblioteca</h2>
+<p class="intro">Livros completos em PDF.</p>
+<div class="livros">
+  <div class="livro-item">
+    <a href="biblioteca/index.html#tratados"><span class="capa"><img src="biblioteca/capas/tratado-00-fundamentos.jpg" width="360" height="540" alt="" loading="lazy"></span><strong>Tratados Elementares</strong></a>
+    <p>Treze tomos e um volume de Complementos</p>
+  </div>
+  <div class="livro-item">
+    <a href="biblioteca/index.html#cursos"><span class="capa"><img src="biblioteca/capas/algebra-linear.jpg" width="356" height="506" alt="" loading="lazy"></span><strong>Livros de curso</strong></a>
+    <p>Da Matemática Discreta às Funções Holomorfas</p>
+  </div>
+  <div class="livro-item">
+    <a href="biblioteca/index.html#outros"><span class="capa"><img src="biblioteca/capas/pequeno-livro-formas-diferenciais.jpg" width="356" height="505" alt="" loading="lazy"></span><strong>Pequenos livros e Euclides</strong></a>
+    <p>Números, formas diferenciais e os <em>Elementos</em></p>
+  </div>
+</div>
+<a class="mais" href="biblioteca/index.html">Ver todos os livros</a>
+</section>
+<section id="pesquisa">
+<h2>Pesquisa</h2>
+<p class="intro">Resultados que se podem explorar na tela.</p>
+<div class="app-grid">
+  <a class="app-card" href="riemann/index.html"><span>Riemann Surfaces</span><small>Curvas algébricas trianguladas em ℂP²</small></a>
+</div>
+</section>
 </body>
 </html>

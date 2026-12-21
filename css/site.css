@@ -1,0 +1,199 @@
+/* Página inicial e Biblioteca (complementa style.css) */
+html {
+  background:
+    radial-gradient(circle at 15% 0%, rgba(224, 164, 88, 0.16), transparent 45%),
+    linear-gradient(160deg, #6b4e2f 0%, #4a341e 45%, #2b1d12 100%);
+  min-height: 100%;
+  height: auto;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+body { font-family: 'Michroma', sans-serif; }
+
+a:focus-visible { outline: 2px solid #e0a458; outline-offset: 3px; }
+
+.home-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+h1 { margin: 0; font-size: 1.9rem; letter-spacing: 0.04em; }
+
+.home-email,
+.home-header a {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.home-header a:hover { color: #e0a458; }
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin: 22px 0 0;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.site-nav a,
+.site-nav a:visited {
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-weight: normal;
+  font-style: normal;
+}
+
+.site-nav a:hover { color: #e0a458; }
+
+section { margin-top: 44px; scroll-margin-top: 20px; }
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  font-weight: normal;
+  color: #e0a458;
+}
+
+.intro {
+  max-width: 64ch;
+  margin: 0 0 20px;
+  font-family: system-ui, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 18px;
+}
+
+.app-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 18px;
+  text-align: center;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.app-card,
+.app-card:link,
+.app-card:visited {
+  color: white;
+  font-weight: normal;
+  font-style: normal;
+  text-decoration: none;
+}
+
+.app-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(224, 164, 88, 0.7);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.app-card span { font-size: 0.92rem; letter-spacing: 0.03em; line-height: 1.4; }
+
+.app-card small {
+  font-family: system-ui, sans-serif;
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.35;
+}
+
+/* Livros */
+.livros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 30px 24px;
+  align-items: start;
+}
+
+.livro-item { min-width: 0; font-family: system-ui, sans-serif; }
+
+.livro-item > a,
+.livro-item > a:link,
+.livro-item > a:visited {
+  display: block;
+  color: white;
+  font-weight: normal;
+  font-style: normal;
+  text-decoration: none;
+}
+
+.livro-item .capa {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 2 / 3;
+  margin-bottom: 12px;
+}
+
+.livro-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.38);
+  transition: transform 0.18s ease;
+}
+
+.livro-item > a:hover img { transform: translateY(-4px); }
+.livro-item > a:hover strong { color: #e0a458; }
+
+.livro-item strong { display: block; font-size: 0.92rem; font-weight: 600; line-height: 1.35; }
+
+.livro-item p {
+  margin: 5px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.livro-item .meta { color: rgba(255, 255, 255, 0.62); font-size: 0.75rem; }
+
+.livro-item p a,
+.livro-item p a:visited { color: #ecc084; font-weight: normal; font-style: normal; }
+
+.mais,
+.mais:link,
+.mais:visited {
+  display: inline-block;
+  margin-top: 26px;
+  font-size: 0.8rem;
+  font-weight: normal;
+  font-style: normal;
+  color: #e0a458;
+}
+
+@media (max-width: 520px) {
+  body { padding: 28px 20px; }
+  .livros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-card, .livro-item img { transition: none; }
+}
