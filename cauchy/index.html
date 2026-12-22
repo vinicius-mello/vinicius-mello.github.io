@@ -10217,7 +10217,7 @@ const EXAMPLES = [
     ],
   },
   {
-    title: { pt: 'Corpo de decomposição (Kronecker)', en: 'Splitting field (Kronecker)' },
+    title: { pt: 'Corpo de decomposição e grupo de Galois (Kronecker)', en: 'Splitting field and Galois group (Kronecker)' },
     cells: [
       {
         pt: '# Kronecker: fatorar f(x) sobre o corpo de raízes de g(y) e construir um g(y)\n# que decompõe f em fatores lineares. Seguimos H. M. Edwards, Essays in\n# Constructive Mathematics: Essay 1.5 (o algoritmo de fatoração) e Essay 1.8\n# (o teorema fundamental). Aqui R = ℤ e K = ℚ; o livro admite coeficientes\n# em ℤ[c₁, …, c_ν].\n(x, y, z, t, u) = gens(QQ[x, y, z, t, u])\nw = gen(QQ[w])',
@@ -10286,6 +10286,54 @@ const EXAMPLES = [
         en: '# Numerically: for a root y₀ of h, the pᵢ(y₀) are the roots of p\ny0 = roots(subs(h, y = w))[1]\n[subs(x - l, y = w)(y0) | l ← ls]',
       },
       'roots(subs(p, x = w))',
+      {
+        pt: '# Essay 1.9: o polinômio que o algoritmo constrói é um polinômio de decomposição\n# mínimo, ou seja, decompõe f e é decomposto por qualquer polinômio que decomponha f.\n# splits(f, g) testa se f se decompõe em fatores lineares mod g(y).\nsplits(f, g) = all(factormod(f, g), k → deg(k[2], x) == 1)',
+        en: '# Essay 1.9: the polynomial the algorithm builds is a minimal splitting\n# polynomial, i.e. it splits f and is split by every polynomial that splits f.\n# splits(f, g) tests whether f splits into linear factors mod g(y).\nsplits(f, g) = all(factormod(f, g), k → deg(k[2], x) == 1)',
+      },
+      {
+        pt: '# Em particular g decompõe a si mesmo: é um polinômio de Galois\n(g3, l3) = splitfield(x^3 - 2)\nsplits(subs(g3, y = x), g3)',
+        en: '# In particular g splits itself: it is a Galois polynomial\n(g3, l3) = splitfield(x^3 - 2)\nsplits(subs(g3, y = x), g3)',
+      },
+      {
+        pt: '# Um polinômio de decomposição que não é mínimo: o de (x³ − 2)(x² + 1), de grau 12,\n# decompõe x³ − 2 e também g3, mas g3 não o decompõe\ngc = splitfield((x^3 - 2)*(x^2 + 1))[1]\n(splits(x^3 - 2, gc), splits(subs(g3, y = x), gc), splits(subs(gc, y = x), g3))',
+        en: '# A splitting polynomial that is not minimal: the one for (x³ − 2)(x² + 1), of\n# degree 12, splits x³ − 2 and also g3, but g3 does not split it\ngc = splitfield((x^3 - 2)*(x^2 + 1))[1]\n(splits(x^3 - 2, gc), splits(subs(g3, y = x), gc), splits(subs(gc, y = x), g3))',
+      },
+      {
+        pt: '# Há infinitos polinômios de decomposição mínimos, mas um só corpo: x³ − 16 tem o\n# mesmo corpo de decomposição que x³ − 2, e os dois polinômios se decompõem um ao outro\ng16 = splitfield(x^3 - 16)[1]\n(g16, splits(subs(g16, y = x), g3), splits(subs(g3, y = x), g16))',
+        en: '# There are infinitely many minimal splitting polynomials but only one field: x³ − 16\n# has the same splitting field as x³ − 2, and the two polynomials split each other\ng16 = splitfield(x^3 - 16)[1]\n(g16, splits(subs(g16, y = x), g3), splits(subs(g3, y = x), g16))',
+      },
+      {
+        pt: '# Essay 2.1: como g decompõe a si mesmo, g(x) = ∏(x − σᵢ(y)) mod g(y), e cada\n# y ↦ σᵢ(y) é um automorfismo de K[y] mod g(y). Estes são os automorfismos do\n# corpo de decomposição de x³ − 2, agora como polinômios em w:\nauts = [subs(x - phi, y = w) | (F, phi) ← factormod(subs(g3, y = x), g3)]',
+        en: '# Essay 2.1: since g splits itself, g(x) = ∏(x − σᵢ(y)) mod g(y), and each\n# y ↦ σᵢ(y) is an automorphism of K[y] mod g(y). These are the automorphisms of\n# the splitting field of x³ − 2, now as polynomials in w:\nauts = [subs(x - phi, y = w) | (F, phi) ← factormod(subs(g3, y = x), g3)]',
+      },
+      {
+        pt: '# q(s) mod g pelo método de Horner, reduzindo a cada passo para os graus\n# não crescerem\nevmod(q, s, g) = reduce(reverse(coeffs(q)), (a, b) → rem(a*s + b, g), 0*g)',
+        en: '# q(s) mod g by Horner\'s method, reducing at each step so the degrees\n# do not grow\nevmod(q, s, g) = reduce(reverse(coeffs(q)), (a, b) → rem(a*s + b, g), 0*g)',
+      },
+      {
+        pt: '# Cada automorfismo permuta as raízes pᵢ(y) de x³ − 2: o grupo de Galois de\n# um polinômio é o grupo de Galois de um polinômio de decomposição mínimo.\n# Aqui são todas as 6 permutações (S₃).\nr3 = [subs(x - l, y = w) | l ← l3]\n[[indexof(r3, evmod(r, s, subs(g3, y = w))) | r ← r3] | s ← auts]',
+        en: '# Each automorphism permutes the roots pᵢ(y) of x³ − 2: the Galois group of a\n# polynomial is the Galois group of a minimal splitting polynomial. Here it is\n# all 6 permutations (S₃).\nr3 = [subs(x - l, y = w) | l ← l3]\n[[indexof(r3, evmod(r, s, subs(g3, y = w))) | r ← r3] | s ← auts]',
+      },
+      {
+        pt: '# Fatorar g(x) mod g(y) custa caro: o 𝓕 tem grau (deg g)², 576 para uma quártica\n# genérica. Um atalho vem da construção: cada passo troca y por x + ay, com x uma\n# raiz de f, então y = Σ cₖ·rₖ é uma combinação linear das raízes. Um automorfismo\n# σ permuta as raízes, logo σ(y) = Σ cₖ·r_π(k) para alguma permutação π; basta\n# testar quais delas dão raízes de g. Os cₖ saem do núcleo de [r₁ … r_m | −y].\nperms(xs) = if len(xs) == 0 then [[]] else [[a] + q | a ← xs, q ← perms([b | b ← xs, b != a])]\ngalois(f) = let\n  (g, ls) = splitfield(f),\n  gw = subs(g, y = w),\n  rs = [subs(x - l, y = w) | l ← ls],\n  A = matrix([[coeff(r, j) | r ← rs + [-w]] | j ← 0..deg(gw) - 1]),\n  v = find(nullspace(A), v → last(v) != 0),\n  c = [v[k]/last(v) | k ← 1..len(rs)],\n  conj(q) = rem(sum([c[k]*rs[q[k]] | k ← 1..len(rs)]), gw),\n  sigmas = unique([s | s ← map(perms(1..len(rs)), conj), evmod(gw, s, gw) == 0])\n  in (gw, rs, sigmas, [[indexof(rs, evmod(r, s, gw)) | r ← rs] | s ← sigmas])',
+        en: '# Factoring g(x) mod g(y) is expensive: 𝓕 has degree (deg g)², 576 for a generic\n# quartic. A shortcut comes from the construction: each step replaces y by x + ay,\n# with x a root of f, so y = Σ cₖ·rₖ is a linear combination of the roots. An\n# automorphism σ permutes the roots, so σ(y) = Σ cₖ·r_π(k) for some permutation π;\n# it is enough to test which of them give roots of g. The cₖ come from the kernel\n# of [r₁ … r_m | −y].\nperms(xs) = if len(xs) == 0 then [[]] else [[a] + q | a ← xs, q ← perms([b | b ← xs, b != a])]\ngalois(f) = let\n  (g, ls) = splitfield(f),\n  gw = subs(g, y = w),\n  rs = [subs(x - l, y = w) | l ← ls],\n  A = matrix([[coeff(r, j) | r ← rs + [-w]] | j ← 0..deg(gw) - 1]),\n  v = find(nullspace(A), v → last(v) != 0),\n  c = [v[k]/last(v) | k ← 1..len(rs)],\n  conj(q) = rem(sum([c[k]*rs[q[k]] | k ← 1..len(rs)]), gw),\n  sigmas = unique([s | s ← map(perms(1..len(rs)), conj), evmod(gw, s, gw) == 0])\n  in (gw, rs, sigmas, [[indexof(rs, evmod(r, s, gw)) | r ← rs] | s ← sigmas])',
+      },
+      {
+        pt: '# O grupo de Galois de p (a célula acima): x^3 - 3x - 1 dá C₃, x^4 - 2 dá D₄,\n# x^5 - 2 dá o grupo de Frobenius de ordem 20, x^4 + x + 1 dá S₄\n(gw, rs, sigmas, G) = galois(p)\nlen(G)',
+        en: '# The Galois group of p (the cell above): x^3 - 3x - 1 gives C₃, x^4 - 2 gives D₄,\n# x^5 - 2 gives the Frobenius group of order 20, x^4 + x + 1 gives S₄\n(gw, rs, sigmas, G) = galois(p)\nlen(G)',
+      },
+      {
+        pt: '# As permutações em ciclos\ncycles(q) = let\n  cyc(i, j) = if q[j] == i then [j] else [j] + cyc(i, q[j])\n  in [apply(tuple, cyc(i, i)) | i ← 1..len(q), len(cyc(i, i)) > 1, i == min(cyc(i, i))]\n[cycles(q) | q ← G]',
+        en: '# The permutations as cycles\ncycles(q) = let\n  cyc(i, j) = if q[j] == i then [j] else [j] + cyc(i, q[j])\n  in [apply(tuple, cyc(i, i)) | i ← 1..len(q), len(cyc(i, i)) > 1, i == min(cyc(i, i))]\n[cycles(q) | q ← G]',
+      },
+      {
+        pt: '# Teorema de Galois: um elemento fixado por todos os automorfismos está em K.\n# Na prova, ∏(X − e(σ(y))) sobre os conjugados distintos de e tem coeficientes\n# em K: é o polinômio mínimo de e.\nconjpoly(e) = let os = unique([evmod(e, s, gw) | s ← sigmas])\n  in reduce(os, (a, o) → rem(a*(x - o(y)), gw(y)), x^0)\n(conjpoly(rs[1]), conjpoly(rs[1] + rs[2]))',
+        en: '# Galois\'s theorem: an element fixed by every automorphism lies in K. In the\n# proof, ∏(X − e(σ(y))) over the distinct conjugates of e has coefficients in\n# K: it is the minimal polynomial of e.\nconjpoly(e) = let os = unique([evmod(e, s, gw) | s ← sigmas])\n  in reduce(os, (a, o) → rem(a*(x - o(y)), gw(y)), x^0)\n(conjpoly(rs[1]), conjpoly(rs[1] + rs[2]))',
+      },
+      {
+        pt: '# δ = ∏(rᵢ − rⱼ) só é fixado pelas permutações pares: δ está em K exatamente\n# quando G ⊂ Aₙ, e o polinômio de δ é x² − disc(p) ou x − δ\ndelta = rem(prod([rs[i] - rs[j] | i ← 1..len(rs), j ← i+1..len(rs)]), gw)\n(conjpoly(delta), disc(p, x))',
+        en: '# δ = ∏(rᵢ − rⱼ) is fixed only by even permutations: δ lies in K exactly when\n# G ⊂ Aₙ, and the polynomial of δ is x² − disc(p) or x − δ\ndelta = rem(prod([rs[i] - rs[j] | i ← 1..len(rs), j ← i+1..len(rs)]), gw)\n(conjpoly(delta), disc(p, x))',
+      },
     ],
   },
   {
