@@ -10217,6 +10217,78 @@ const EXAMPLES = [
     ],
   },
   {
+    title: { pt: 'Corpo de decomposição (Kronecker)', en: 'Splitting field (Kronecker)' },
+    cells: [
+      {
+        pt: '# Kronecker: fatorar f(x) sobre o corpo de raízes de g(y) e construir um g(y)\n# que decompõe f em fatores lineares. Seguimos H. M. Edwards, Essays in\n# Constructive Mathematics: Essay 1.5 (o algoritmo de fatoração) e Essay 1.8\n# (o teorema fundamental). Aqui R = ℤ e K = ℚ; o livro admite coeficientes\n# em ℤ[c₁, …, c_ν].\n(x, y, z, t, u) = gens(QQ[x, y, z, t, u])\nw = gen(QQ[w])',
+        en: '# Kronecker: factor f(x) over the root field of g(y) and build a g(y) that\n# splits f into linear factors. We follow H. M. Edwards, Essays in\n# Constructive Mathematics: Essay 1.5 (the factorization algorithm) and\n# Essay 1.8 (the fundamental theorem). Here R = ℤ and K = ℚ; the book allows\n# coefficients in ℤ[c₁, …, c_ν].\n(x, y, z, t, u) = gens(QQ[x, y, z, t, u])\nw = gen(QQ[w])',
+      },
+      {
+        pt: '# Essay 1.5, Exemplo 1: f e g mônicos e irredutíveis, de graus m e n\nf = x^2 - 2\ng = y^2 - 3',
+        en: '# Essay 1.5, Example 1: f and g monic and irreducible, of degrees m and n\nf = x^2 - 2\ng = y^2 - 3',
+      },
+      {
+        pt: '# Cada elemento de R[x, y] mod (f(x), g(y)) tem um único representante de grau\n# menor que m em x e menor que n em y. A multiplicação por tx + uy na base C:\nC = [x^0, x, y, x*y]\nrows = [rem(rem((t*x + u*y)*c, f), g) | c ← C]',
+        en: '# Each element of R[x, y] mod (f(x), g(y)) has a unique representative of\n# degree less than m in x and less than n in y. Multiplication by tx + uy in\n# the basis C:\nC = [x^0, x, y, x*y]\nrows = [rem(rem((t*x + u*y)*c, f), g) | c ← C]',
+      },
+      {
+        pt: '# A matriz M de C·(tx + uy) = M·C, aqui com t = u = 1 (as entradas de uma\n# matriz precisam ser números)\nM1 = matrix([[coeff(subs(r, t = 1, u = 1), c) | c ← C] | r ← rows])',
+        en: '# The matrix M of C·(tx + uy) = M·C, here with t = u = 1 (the entries of a\n# matrix must be numbers)\nM1 = matrix([[coeff(subs(r, t = 1, u = 1), c) | c ← C] | r ← rows])',
+      },
+      {
+        pt: '# 𝓕(z, t, u) = det(zI − M) = ∏(z − tα − uβ), com α e β percorrendo as raízes\n# de f e de g. É uma resultante dupla, sem montar a matriz mn × mn.\nchar(f, g) = resultant(f, resultant(g, z - t*x - u*y, y), x)\nF = char(f, g)',
+        en: '# 𝓕(z, t, u) = det(zI − M) = ∏(z − tα − uβ), with α and β running over the\n# roots of f and of g. It is a double resultant, without building the\n# mn × mn matrix.\nchar(f, g) = resultant(f, resultant(g, z - t*x - u*y, y), x)\nF = char(f, g)',
+      },
+      'charpoly(M1)(z) == subs(F, t = 1, u = 1)',
+      {
+        pt: '# O algoritmo: fatorar 𝓕 em ℤ[z, t, u]. Cada fator 𝓕ᵢ, mônico em z, tem grau\n# μᵢ·n, e o coeficiente ψᵢ de u^(μᵢ(n − 1)) em 𝓕ᵢ(x + uy, 1, u) dá o fator\n# φᵢ = ψᵢ/g′(y)^μᵢ mod g(y) de f. O inverso de g′^μᵢ mod g vem do xgcd em ℚ[w].\n# A função devolve os pares (𝓕ᵢ, φᵢ).\nkfactor(f, g) = let\n  n = deg(g, y),\n  gw = subs(g, y = w),\n  gp = subs(diff(g, y), y = w),\n  inv(k) = xgcd(gw, gp^k)[3](y),\n  monic(F) = F * coeff(F, z, deg(F, z)),\n  phi(F) = let\n    mu = quo(deg(F, z), n),\n    psi = coeff(subs(F, z = x + u*y, t = 1), u, mu*(n - 1))\n    in (F, rem(psi * inv(mu), g))\n  in [phi(monic(F)) | (F, e) ← factor(char(f, g)), deg(F, z) > 0]',
+        en: '# The algorithm: factor 𝓕 in ℤ[z, t, u]. Each factor 𝓕ᵢ, monic in z, has\n# degree μᵢ·n, and the coefficient ψᵢ of u^(μᵢ(n − 1)) in 𝓕ᵢ(x + uy, 1, u)\n# gives the factor φᵢ = ψᵢ/g′(y)^μᵢ mod g(y) of f. The inverse of g′^μᵢ mod g\n# comes from xgcd in ℚ[w]. The function returns the pairs (𝓕ᵢ, φᵢ).\nkfactor(f, g) = let\n  n = deg(g, y),\n  gw = subs(g, y = w),\n  gp = subs(diff(g, y), y = w),\n  inv(k) = xgcd(gw, gp^k)[3](y),\n  monic(F) = F * coeff(F, z, deg(F, z)),\n  phi(F) = let\n    mu = quo(deg(F, z), n),\n    psi = coeff(subs(F, z = x + u*y, t = 1), u, mu*(n - 1))\n    in (F, rem(psi * inv(mu), g))\n  in [phi(monic(F)) | (F, e) ← factor(char(f, g)), deg(F, z) > 0]',
+      },
+      {
+        pt: '# Exemplo 1: um único fator, então x² − 2 continua irredutível sobre ℚ(√3)\nkfactor(f, g)',
+        en: '# Example 1: a single factor, so x² − 2 stays irreducible over ℚ(√3)\nkfactor(f, g)',
+      },
+      {
+        pt: '# Exemplo 2: sobre ℚ(√18), x² − 2 = (x − y/3)(x + y/3)\nkfactor(x^2 - 2, y^2 - 18)',
+        en: '# Example 2: over ℚ(√18), x² − 2 = (x − y/3)(x + y/3)\nkfactor(x^2 - 2, y^2 - 18)',
+      },
+      {
+        pt: '# Exemplo 4: x³ − 2 = (x − y)(x² + xy + y²) mod y³ − 2\nks = kfactor(x^3 - 2, y^3 - 2)',
+        en: '# Example 4: x³ − 2 = (x − y)(x² + xy + y²) mod y³ − 2\nks = kfactor(x^3 - 2, y^3 - 2)',
+      },
+      {
+        pt: '# Essay 1.8. Para f mônico qualquer, aplica-se o algoritmo a cada fator\n# irredutível de f sobre ℚ\nfactormod(f, g) = [k | (q, e) ← factor(f), deg(q, x) > 0, k ← kfactor(q, g)]',
+        en: '# Essay 1.8. For any monic f, the algorithm is applied to each irreducible\n# factor of f over ℚ\nfactormod(f, g) = [k | (q, e) ← factor(f), deg(q, x) > 0, k ← kfactor(q, g)]',
+      },
+      {
+        pt: '# Lema: se φᵢ tem grau > 1, hₐ(z) = 𝓕ᵢ(z, 1, a) é irredutível para algum\n# inteiro 0 < a < (deg 𝓕ᵢ)². Então z = x + ay gera o corpo obtido adjuntando\n# a ℚ(y) uma raiz x de φᵢ. No Exemplo 4, a = 1 não serve e a = 2 serve:\nF2 = ks[2][1]\n[(a, isirreducible(subs(F2, z = y, t = 1, u = a))) | a ← 1..3]',
+        en: '# Lemma: if φᵢ has degree > 1, hₐ(z) = 𝓕ᵢ(z, 1, a) is irreducible for some\n# integer 0 < a < (deg 𝓕ᵢ)². Then z = x + ay generates the field obtained by\n# adjoining to ℚ(y) a root x of φᵢ. In Example 4, a = 1 fails and a = 2 works:\nF2 = ks[2][1]\n[(a, isirreducible(subs(F2, z = y, t = 1, u = a))) | a ← 1..3]',
+      },
+      {
+        pt: '# Teorema de iteração: o corpo de raízes de h contém o de g e mais uma raiz de\n# f, x + ay. Tomamos o primeiro fator φᵢ de grau > 1 e o primeiro a que serve.\nstep(f, g) = let\n  (F, phi) = find(factormod(f, g), k → deg(k[2], x) > 1),\n  h(a) = subs(F, z = y, t = 1, u = a),\n  a = find(1..deg(F)^2, a → isirreducible(h(a)))\n  in h(a)',
+        en: '# Iteration theorem: the root field of h contains that of g and one more root\n# of f, x + ay. We take the first factor φᵢ of degree > 1 and the first a that\n# works.\nstep(f, g) = let\n  (F, phi) = find(factormod(f, g), k → deg(k[2], x) > 1),\n  h(a) = subs(F, z = y, t = 1, u = a),\n  a = find(1..deg(F)^2, a → isirreducible(h(a)))\n  in h(a)',
+      },
+      {
+        pt: '# Teorema fundamental: começando com g(y) = y (o próprio ℚ), repete-se a\n# iteração até f se decompor em fatores lineares; são no máximo deg f passos.\n# Devolve g e os fatores x − pᵢ(y).\nsplitfield(f) = let\n  go(g) = let phis = [phi | (F, phi) ← factormod(f, g)]\n    in if all(phis, phi → deg(phi, x) == 1) then (g, phis) else go(step(f, g))\n  in go(y)',
+        en: '# Fundamental theorem: starting with g(y) = y (ℚ itself), the iteration is\n# repeated until f splits into linear factors; at most deg f steps.\n# Returns g and the factors x − pᵢ(y).\nsplitfield(f) = let\n  go(g) = let phis = [phi | (F, phi) ← factormod(f, g)]\n    in if all(phis, phi → deg(phi, x) == 1) then (g, phis) else go(step(f, g))\n  in go(y)',
+      },
+      {
+        pt: '# Experimente outros mônicos: x^4 - 2, x^3 - 3x - 1, x^5 - 2, x^4 + x + 1.\n# O grau de g pode chegar a (deg f)!: 24 na última, que leva alguns segundos.\np = x^3 - 2',
+        en: '# Try other monic polynomials: x^4 - 2, x^3 - 3x - 1, x^5 - 2, x^4 + x + 1.\n# The degree of g can reach (deg f)!: 24 for the last one, which takes a few seconds.\np = x^3 - 2',
+      },
+      '(h, ls) = splitfield(p)',
+      {
+        pt: '# p ≡ ∏(x − pᵢ(y)) mod h(y)\nrem(prod(ls) - p, h) == 0',
+        en: '# p ≡ ∏(x − pᵢ(y)) mod h(y)\nrem(prod(ls) - p, h) == 0',
+      },
+      {
+        pt: '# Numericamente: para uma raiz y₀ de h, os pᵢ(y₀) são as raízes de p\ny0 = roots(subs(h, y = w))[1]\n[subs(x - l, y = w)(y0) | l ← ls]',
+        en: '# Numerically: for a root y₀ of h, the pᵢ(y₀) are the roots of p\ny0 = roots(subs(h, y = w))[1]\n[subs(x - l, y = w)(y0) | l ← ls]',
+      },
+      'roots(subs(p, x = w))',
+    ],
+  },
+  {
     title: { pt: 'FLINT direto', en: 'Raw FLINT' },
     cells: [
       { pt: '# Qualquer função da aba FLINT da referência pode ser chamada\n# diretamente; prec e contexto são preenchidos automaticamente.\nflint("arb_gamma", 1/3)', en: '# Any function from the FLINT tab of the reference can be called\n# directly; prec and context are filled in automatically.\nflint("arb_gamma", 1/3)' },
