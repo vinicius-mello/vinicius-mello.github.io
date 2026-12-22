@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lanterna</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.23/dist/katex.min.css" crossorigin="anonymous" />
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.23/dist/katex.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="estilo.css" />
+<script>
+  // o tema guardado entra antes da primeira pintura (sem piscar o claro)
+  document.documentElement.dataset.tema = localStorage.getItem("farol:tema") ?? localStorage.getItem("farol:tema-editor") ?? "byrne";
+</script>
+</head>
+<body>
+<header>
+  <h1>Lanterna</h1>
+  <select id="escolha" aria-label="Proposição"></select>
+  <span id="resumo"></span>
+  <button id="nova" title="Começa uma proposição sua, guardada neste navegador">Nova</button>
+  <button id="abrir" title="Abre um arquivo .pharos">Abrir…</button>
+  <input id="arquivo" type="file" accept=".pharos,text/plain" hidden />
+  <button id="baixar" title="Salva a fonte desta proposição como arquivo .pharos">Baixar .pharos</button>
+  <button id="excluir" hidden title="Apaga esta proposição sua deste navegador">Excluir</button>
+  <span class="espaco"></span>
+  <button id="desfazer" title="Remove a última linha da demonstração">Desfazer</button>
+  <button id="restaurar" title="Volta ao texto do livro (ou ao modelo, numa proposição sua)">Restaurar</button>
+  <button id="verfonte" aria-pressed="false">Fonte Pharos</button>
+  <select id="tema" aria-label="Tema" title="Tema da interface">
+    <option value="byrne">Byrne (claro)</option>
+    <option value="noite">Noite (escuro)</option>
+    <option value="solarizado">Solarizado</option>
+    <option value="contraste">Alto contraste</option>
+  </select>
+</header>
+<main>
+  <section id="ladofigura">
+    <div id="ferramentas" role="toolbar" aria-label="Ferramentas"></div>
+    <div id="dica"></div>
+    <svg id="figura" role="img" aria-label="Figura"></svg>
+    <div id="aviso"></div>
+    <div id="afirmar" hidden>
+      <div class="linha">
+        <select id="tipoLinha"><option value="afirmacao">Afirmação</option><option value="suposicao">Suposição</option><option value="caso">Caso</option></select>
+        <input id="formula" placeholder="fórmula: clique nos pontos da figura, ou digite (AB=AC, \Angle{ABC}, …)" />
+      </div>
+      <div id="teclas"></div>
+      <div class="linha">
+        <select id="regra"></select>
+        <input id="refs" placeholder="citações: clique nas linhas da tabela e nas hipóteses" />
+        <button id="sugerir" title="O sistema calcula as conclusões que a regra permite a partir das linhas citadas">Sugerir</button>
+        <button id="acrescentar" class="primario">Acrescentar</button>
+      </div>
+      <div id="sugestoes"></div>
+      <div id="blocos" aria-label="Casos, absurdo e Análogo"></div>
+      <div id="previa"></div>
+    </div>
+  </section>
+  <section id="ladoprova">
+    <div id="enunciado"></div>
+    <table id="prova"><thead><tr><th></th><th>Construção / Afirmação</th><th>Justificativa</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="erros"></div>
+    <div id="editor" hidden>
+      <div class="barra">
+        <span class="dica">Ctrl+Espaço completa · ↑↓ escolhe · Tab ou Enter aceita · Esc fecha</span>
+      </div>
+      <div class="area">
+        <pre id="realce" aria-hidden="true"></pre>
+        <pre id="espelho" aria-hidden="true"></pre>
+        <textarea id="fonte" spellcheck="false" aria-label="Fonte Pharos" aria-autocomplete="list" aria-controls="completar"></textarea>
+        <ul id="completar" role="listbox" hidden></ul>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
