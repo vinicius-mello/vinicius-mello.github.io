@@ -11052,6 +11052,34 @@ const EXAMPLES = [
 
 return { pick, EXAMPLES };
 })();
+// ---- src/ui/livros.js
+__m["src/ui/livros.js"] = (() => {
+// Gerado por scripts/conferir.mjs do Pequeno Livro de Teoria de Galois
+// (~/code/Whitney/galois); não edite. Cada caderno traz as sessões de um
+// capítulo, na ordem do texto.
+const LIVROS = [
+  {
+    "title": {
+      "pt": "Pequeno Livro de Teoria de Galois",
+      "en": "Little Book of Galois Theory (in Portuguese)"
+    },
+    "notebooks": [
+      {
+        "title": "5. O grupo de Galois",
+        "cells": [
+          "# Pequeno Livro de Teoria de Galois, capítulo 5: O grupo de Galois\n# As sessões do capítulo, na ordem do texto (gerado de cap05-grupo.tex).",
+          "# Uma sessão de exemplo\nx = gen(QQ[x])",
+          "(K, rs) = splitfield(x^3 - 2)",
+          "G = galoisgroup(x^3 - 2)",
+          "galoisgroup(x^3 - 2, perms = true)"
+        ]
+      }
+    ]
+  }
+];
+
+return { LIVROS };
+})();
 // ---- src/ui/reference.js
 __m["src/ui/reference.js"] = (() => {
 // Referência detalhada das funções embutidas, em português e inglês.
@@ -11488,6 +11516,7 @@ const { mount3d } = __m["src/ui/plot3d.js"];
 const { highlight, symbolAt, KEYWORDS } = __m["src/ui/highlight.js"];
 const { typeChar, backspace, newline, wordBefore, identifiers, complete, callAt } = __m["src/ui/editing.js"];
 const { EXAMPLES, pick } = __m["src/ui/examples.js"];
+const { LIVROS } = __m["src/ui/livros.js"];
 const { t, setLang, getLang, detectLang, applyStatic, translateError, SYNTAX_CODE, SYNTAX_NOTES } = __m["src/ui/i18n.js"];
 const { REF, CATEGORIES, ALIASES, flintDocUrl } = __m["src/ui/reference.js"];
 
@@ -12349,8 +12378,12 @@ function applyLang(lang) {
   applyStatic();
   state.cells.forEach((c) => applyStatic(c.el));
   if (!state.title) $('#title').placeholder = t('untitled');
+  // Exemplos, e os cadernos dos livros (um grupo por livro, um caderno por capítulo).
   $('#examples').innerHTML = `<option value="">${esc(t('examples'))}</option>` +
-    EXAMPLES.map((e, i) => `<option value="${i}">${esc(pick(e.title, lang))}</option>`).join('');
+    EXAMPLES.map((e, i) => `<option value="${i}">${esc(pick(e.title, lang))}</option>`).join('') +
+    LIVROS.map((l, i) => `<optgroup label="${esc(pick(l.title, lang))}">` +
+      l.notebooks.map((nb, j) => `<option value="L${i}.${j}">${esc(pick(nb.title, lang))}</option>`).join('') +
+      '</optgroup>').join('');
   if (state.status) setStatus(...state.status);
   if (state.live !== undefined) $('#live').textContent = t('objects', state.live);
   buildReference();
@@ -12657,7 +12690,9 @@ async function main() {
   showThemeIcon();
   const examples = $('#examples');
   examples.onchange = () => {
-    const e = EXAMPLES[+examples.value];
+    const v = examples.value;
+    const m = v.match(/^L(\d+)\.(\d+)$/);
+    const e = m ? LIVROS[+m[1]]?.notebooks[+m[2]] : EXAMPLES[+v];
     examples.value = '';
     if (e) load(e);
   };
