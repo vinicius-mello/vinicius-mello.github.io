@@ -96,6 +96,7 @@ select { background: var(--paper); border: 1px solid var(--line); border-radius:
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .02em; }
+.brand .bb { font-family: var(--math); font-weight: 400; font-size: 1.15em; line-height: 1; }
 .logo { font-family: var(--math); font-style: italic; font-size: 22px; color: var(--accent); line-height: 1; }
 .title {
   flex: 1 1 160px; min-width: 120px;
@@ -361,7 +362,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; user-select: none;
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="logo">∮</span><span>Cauchy</span></div>
+  <div class="brand"><span class="logo">∮</span><span class="nome" aria-label="Cauchy"><span class="bb">ℂ</span>auchy</span></div>
   <input id="title" class="title" data-i18n-aria="title.a" value="">
   <nav class="actions">
     <button id="run-all" data-i18n="run-all" data-i18n-title="run-all.t"></button>
@@ -11441,6 +11442,70 @@ const LIVROS = [
           "th = [z[1]*z[2] + z[3]*z[4], z[1]*z[3] + z[2]*z[4], z[1]*z[4] + z[2]*z[3]]",
           "contains((z[1] + z[2])^2 - th[1], 0)",
           "(z[1] + z[2]) * (z[1] + z[3]) * (z[1] + z[4])"
+        ]
+      },
+      {
+        "title": "11. O algoritmo de Kronecker",
+        "cells": [
+          "# Pequeno Livro de Teoria de Galois, capítulo 11: O algoritmo de Kronecker\n# As sessões do capítulo, na ordem do texto (gerado de cap11-kronecker.tex).",
+          "# Fatorar sobre Q\nx = gen(QQ[x])",
+          "resto(ls) = [ls[k] | k ← 2..len(ls)]",
+          "escolhas(ls) = if len(ls) == 0 then [[]] else [[c] + r | c ← ls[1], r ← escolhas(resto(ls))]",
+          "sinais(n) = let ds = divisors(abs(n)) in ds + [-d | d ← ds]",
+          "candidatos(f, d) = [interpolate(0..d, vs) | vs ← escolhas([sinais(f(k)) | k ← 0..d])]",
+          "fatores(f, d) = unique(filter(candidatos(f, d), h → deg(h) == d and lc(h) > 0 and divrem(f, h)[2] == 0 and all(coeffs(h), c → c == floor(c))))",
+          "len(candidatos(x^4 + 4, 2))",
+          "fatores(x^4 + 4, 2)",
+          "[fatores(x^5 - x - 1, 1), fatores(x^5 - x - 1, 2)]",
+          "# A norma\n(U, V) = gens(QQ[u, v])",
+          "duas(h, s) = sum([lift(coeff(h, k))(V) * (U - s*V)^k | k ← 0..deg(h)])",
+          "norma(g, h, s) = subs(resultant(g(V), duas(h, s), V), u = x, v = 0)",
+          "K = QQ[y] / (gen(QQ[y])^3 - 2)",
+          "X = gen(K[x])",
+          "a = gen(K)",
+          "factor(norma(modulus(K), X - a, 0))",
+          "factor(norma(modulus(K), X^2 + a*X + a^2, 0))",
+          "# A implementação\nlivre(p) = deg(gcd(p, diff(p))) == 0",
+          "escolhe(g, h, s) = if livre(norma(g, h, s)) then s else escolhe(g, h, s + 1)",
+          "fatora(K, h) = let g = modulus(K); a = gen(K); X = gen(K[x]); s = escolhe(g, h, 0); hs = h(X - s*a) in [gcd(hs, K[x](p))(X + s*a) | (p, e) ← factor(norma(g, h, s))]",
+          "escolhe(modulus(K), X^3 - 2, 0)",
+          "norma(modulus(K), X^3 - 2, 2)",
+          "fatora(K, X^3 - 2)",
+          "factor(X^3 - 2, K)",
+          "K3 = QQ[y] / (gen(QQ[y])^2 - 3)",
+          "fatora(K3, gen(K3[x])^2 - 2)",
+          "K18 = QQ[y] / (gen(QQ[y])^2 - 18)",
+          "fatora(K18, gen(K18[x])^2 - 2)",
+          "K6 = QQ[y] / (gen(QQ[y])^6 + 108)",
+          "fatora(K6, gen(K6[x])^3 - 2)",
+          "K5 = QQ[y] / (gen(QQ[y])^5 - gen(QQ[y]) - 1)",
+          "fatora(K5, gen(K5[x])^5 - gen(K5[x]) - 1)"
+        ]
+      },
+      {
+        "title": "12. Existência e minimalidade",
+        "cells": [
+          "# Pequeno Livro de Teoria de Galois, capítulo 12: Existência e minimalidade\n# As sessões do capítulo, na ordem do texto (gerado de cap12-existencia.tex).",
+          "# splitfield e galoisgroup reconstruídos\nx = gen(QQ[x])",
+          "(U, V) = gens(QQ[u, v])",
+          "duas(h, s) = sum([lift(coeff(h, k))(V) * (U - s*V)^k | k ← 0..deg(h)])",
+          "norma(g, h, s) = subs(resultant(g(V), duas(h, s), V), u = x, v = 0)",
+          "livre(p) = deg(gcd(p, diff(p))) == 0",
+          "escolhe(g, h, s) = if livre(norma(g, h, s)) then s else escolhe(g, h, s + 1)",
+          "passo(K, rs, phi) = let g = modulus(K); a = escolhe(g, phi, 0); P = norma(g, phi, a); L = QQ[y] / (P(gen(QQ[y]))); th = gen(L); Y = gen(L[x]); Phi = sum([lift(coeff(phi, k))(Y) * (th - a*Y)^k | k ← 0..deg(phi)]); R = -coeff(gcd(g(Y), Phi), 0) in (L, [lift(r)(R) | r ← rs] + [th - a*R])",
+          "lineares(K, f) = [-coeff(p, 0) | (p, e) ← factor(K[x](f), K), deg(p) == 1]",
+          "naolinear(K, f) = first(filter([p | (p, e) ← factor(K[x](f), K)], p → deg(p) > 1))",
+          "decompoe(K, f) = let rs = lineares(K, f) in if len(rs) == deg(f) then (K, rs) else let novo = passo(K, rs, naolinear(K, f)) in decompoe(novo[1], f)",
+          "K0 = QQ[y] / (gen(QQ[y]))",
+          "decompoe(K0, x^3 - 2)",
+          "splitfield(x^3 - 2)",
+          "exemplos = [x^2 - 2, x^3 - 3*x - 1, x^4 - 2, x^4 + 1, x^5 - 1, x^4 - x^2 - 1]",
+          "[modulus(decompoe(K0, f)[1]) | f ← exemplos]",
+          "all(exemplos, f → modulus(decompoe(K0, f)[1]) == modulus(splitfield(f)[1]))",
+          "grupo(f) = let K = decompoe(K0, f)[1] in lineares(K, modulus(K)(x))",
+          "G = grupo(x^3 - 2)",
+          "G",
+          "len(G) == len(galoisgroup(x^3 - 2)) and all(G, r → indexof(galoisgroup(x^3 - 2), r) > 0)"
         ]
       },
       {
