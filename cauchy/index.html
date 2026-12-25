@@ -5580,6 +5580,62 @@ function makeGlobals() {
     const [K, rs] = splitData(f, varOpt(kw));
     return new Tuple([K, rs]);
   }, 'splitfield(f, var="y", method="kronecker") = (K, raízes): corpo de decomposição K = QQ[y] / (g) de f e as raízes de f em K (method = "numeric": Lagrange e Galois, com certificado exato)');
+  // Corpo gerado por uma raiz de cada fᵢ (irredutível sobre ℚ), pela mesma
+  // construção de Kronecker: com K já construído e as raízes a₁, …, aᵢ₋₁ em K,
+  // fatora fᵢ sobre K e escolhe um fator φ de menor grau. Se φ é linear, a raiz
+  // já está em K; senão θ = β + s·y (β raiz de φ, y o gerador de K) tem
+  // polinômio N = Res_y(g, φ(z − s·y)), irredutível para algum s ≥ 1, e o novo
+  // corpo é K′ = QQ[y] / (N mônico inteiro), com θ = y′/d. O gerador antigo é a
+  // raiz r de g em K′ com φ_r(θ − s·r) = 0 (φ_r: coeficientes de φ com y ↦ r);
+  // as raízes antigas vão para K′ por y ↦ r, e β = θ − s·r.
+  def('compositum', null, (fs, kw) => {
+    const v = varOpt(kw);
+    if (!fs.length) fail('compositum requer ao menos um polinômio');
+    const P = Poly(QQ, v);
+    let K = fieldOf(P.gen());
+    let roots = [];
+    for (const f of fs) {
+      const fq = ratPoly(f, 'compositum');
+      if (fq.ring.v === v) fail(`compositum: a variável de f não pode ser ${v} (use var = "...")`);
+      if (!isIrred(fq)) fail('compositum: cada polinômio deve ser irredutível sobre QQ');
+      const fac = polyFactor(coerce(fq, Poly(K, fq.ring.v))).map((t) => t.items[0]);
+      const phi = fac.reduce((a, q) => (q.ring.degree(q) < a.ring.degree(a) ? q : a));
+      const R = phi.ring;
+      if (R.degree(phi) === 1) {
+        roots.push(div(neg(R.coeff(phi, 0)), R.coeff(phi, 1)));
+        continue;
+      }
+      const n = R.degree(phi) * K.n;
+      let N = null;
+      let s = 1;
+      for (; s < n * n && !N; s++) {
+        const M = P.wrap(flint().raw('nf_poly_norm', phi.ptr, s, K.ctx));
+        if (isIrred(M)) N = M;
+      }
+      s--;
+      if (!N) fail('compositum: nenhum s < n² dá norma irredutível');
+      const lcN = N.ring.coeff(N, N.ring.degree(N));
+      const d = P.coeffs(N).reduce((a, c) => ZZ.op('fmpz_lcm', a, QQ.den(div(c, lcN))), int(1));
+      const K2 = fieldOf(monicIntegral(N));
+      const theta = div(K2.gen(), d);
+      const X = Poly(K2, 'x');
+      const g = K.modulus();
+      const gK2 = X.fromCoeffs(g.ring.coeffs(g).map((c) => coerce(c, K2)));
+      const phiAt = (r) => {
+        const b = sub(theta, mul(int(s), r));
+        let acc = K2.zero();
+        for (let j = R.degree(phi); j >= 0; j--) acc = add(mul(acc, b), evalPoly(K.toPoly(R.coeff(phi, j)), r));
+        return acc;
+      };
+      const r = polyFactor(gK2).map((t) => t.items[0]).filter((q) => X.degree(q) === 1)
+        .map((q) => div(neg(X.coeff(q, 0)), X.coeff(q, 1))).find((c) => isZero(phiAt(c)));
+      if (r === undefined) fail('compositum: gerador antigo não encontrado (erro interno)');
+      roots = roots.map((a) => evalPoly(K.toPoly(a), r));
+      roots.push(sub(theta, mul(int(s), r)));
+      K = K2;
+    }
+    return new Tuple([K, ...roots]);
+  }, 'compositum(f₁, f₂, …, var="y") = (K, a₁, a₂, …): o menor corpo K = QQ[y] / (g) que contém uma raiz aᵢ de cada fᵢ irredutível sobre QQ (construção de Kronecker)');
   // Grupo de Galois pelo atalho das permutações: y = Σ cₖ·rₖ (as raízes geram K),
   // e cada automorfismo leva y em Σ cₖ·r_π(k), com π permutando as raízes de cada
   // fator irredutível de f sobre ℚ; os candidatos que são raízes de g são os
@@ -9051,9 +9107,14 @@ const RULES = [
   [/^falha no cálculo da norma$/, 'norm computation failed'],
   [/^fatoração em K\[x\]: não encontrei deslocamento com norma livre de quadrados$/, 'factorization in K[x]: no shift with squarefree norm found'],
   [/^o polinômio zero não tem coeficiente líder$/, 'the zero polynomial has no leading coefficient'],
-  [/^(splitfield|galoisgroup): f deve ter grau ≥ 1$/, '$1: f must have degree ≥ 1'],
+  [/^(splitfield|galoisgroup|compositum): f deve ter grau ≥ 1$/, '$1: f must have degree ≥ 1'],
   [/^splitfield: a variável de f não pode ser (\w+) \(use var = "\.\.\."\)$/, 'splitfield: the variable of f cannot be $1 (use var = "...")'],
   [/^splitfield: nenhum a < n² dá norma irredutível$/, 'splitfield: no a < n² gives an irreducible norm'],
+  [/^compositum requer ao menos um polinômio$/, 'compositum requires at least one polynomial'],
+  [/^compositum: a variável de f não pode ser (\w+) \(use var = "\.\.\."\)$/, 'compositum: the variable of f cannot be $1 (use var = "...")'],
+  [/^compositum: cada polinômio deve ser irredutível sobre QQ$/, 'compositum: each polynomial must be irreducible over QQ'],
+  [/^compositum: nenhum s < n² dá norma irredutível$/, 'compositum: no s < n² gives an irreducible norm'],
+  [/^compositum: gerador antigo não encontrado \(erro interno\)$/, 'compositum: old generator not found (internal error)'],
   [/^method deve ser "kronecker" ou "numeric"$/, 'method must be "kronecker" or "numeric"'],
   [/^splitfield: (\d+) permutações candidatas; o método numérico aceita até (\d+)$/, 'splitfield: $1 candidate permutations; the numeric method accepts up to $2'],
   [/^splitfield: o método numérico não convergiu \(erro interno\)$/, 'splitfield: the numeric method did not converge (internal error)'],
@@ -11805,6 +11866,7 @@ resultant ¦ poly ¦ resultant(p, q), resultant(p, q, x) ¦ Resultante de dois p
 issquarefree ¦ poly ¦ issquarefree(x) ¦ Livre de quadrados (inteiros ou polinômios, inclusive em várias variáveis)? ¦ Squarefree (integers or polynomials, including multivariate ones)? ¦ issquarefree(30) ;; x = gen(ZZ[x]); issquarefree((x - 1)^2) ¦ fmpz_poly_is_squarefree fmpq_poly_is_squarefree
 isirreducible ¦ poly ¦ isirreducible(p) ¦ Polinômio irredutível (também em várias variáveis)? ¦ Is the polynomial irreducible (also multivariate)? ¦ x = gen(GF(2)[x]); isirreducible(x^8 + x^4 + x^3 + x + 1) ;; (x, y) = gens(QQ[x, y]); isirreducible(x^2 + y^2) ¦ fmpz_mod_poly_is_irreducible fq_default_poly_is_irreducible fmpz_poly_factor
 splitfield ¦ poly ¦ splitfield(f), splitfield(f, var="y"), splitfield(f, method="numeric") ¦ Corpo de decomposição de f ∈ ℚ[x] pela construção de Kronecker (Edwards, Essays 1.8–1.9): devolve (K, raízes), com K = QQ[y] / (g), g mônico, inteiro e irredutível, deg g = ordem do grupo de Galois, e as raízes de f em K. A cada passo adjunta uma raiz de um fator não linear φ de f sobre o corpo atual, com o novo g = Res_y(g, φ(z − a·y)) para o menor a ≥ 1 que o torne irredutível. O custo cresce depressa com deg g: grupos de ordem até ~24 levam segundos; S₅ (ordem 120) é impraticável. Com method = "numeric", usa o método de Lagrange e Galois: raízes em bolas, resolvente R(z) = ∏ (z − V_σ) arredondada para ℤ[z], g = o fator de R que se anula em V = Σ cₖ·rₖ, e rⱼ = Hⱼ(y)/g′(y) com Hⱼ ∈ ℤ[z] interpolado; o resultado é certificado por álgebra exata em K (raízes distintas de f que geram K, e geradores do grupo que são automorfismos). O g é outro, mas o corpo é o mesmo, e o S₅ leva segundos. Aceita até 720 permutações candidatas (as que preservam os fatores irredutíveis de f). ¦ Splitting field of f ∈ ℚ[x] by Kronecker's construction (Edwards, Essays 1.8–1.9): returns (K, roots), with K = QQ[y] / (g), g monic, integral and irreducible, deg g = order of the Galois group, and the roots of f in K. Each step adjoins a root of a nonlinear factor φ of f over the current field, with the new g = Res_y(g, φ(z − a·y)) for the least a ≥ 1 that makes it irreducible. The cost grows quickly with deg g: groups of order up to ~24 take seconds; S₅ (order 120) is impractical. With method = "numeric", uses the method of Lagrange and Galois: roots as balls, resolvent R(z) = ∏ (z − V_σ) rounded to ℤ[z], g = the factor of R vanishing at V = Σ cₖ·rₖ, and rⱼ = Hⱼ(y)/g′(y) with Hⱼ ∈ ℤ[z] interpolated; the result is certified by exact algebra in K (distinct roots of f that generate K, and group generators that are automorphisms). The g differs, but the field is the same, and S₅ takes seconds. Accepts up to 720 candidate permutations (those preserving the irreducible factors of f). ¦ x = gen(QQ[x]); splitfield(x^3 - 2) ;; x = gen(QQ[x]); (K, rs) = splitfield(x^4 - 2); (deg(K), prod([x - r | r ← rs])) ;; x = gen(QQ[x]); splitfield(x^3 - 2, method = "numeric") ¦ nf_elem_norm
+compositum ¦ poly ¦ compositum(f₁, f₂, …), compositum(f, g, var="y") ¦ Corpo gerado por uma raiz de cada fᵢ ∈ ℚ[x] irredutível: devolve (K, a₁, a₂, …), com K = QQ[y] / (h), h mônico, inteiro e irredutível, e aᵢ ∈ K raiz de fᵢ. Constrói o corpo como splitfield, juntando a cada passo uma raiz de um fator de menor grau de fᵢ sobre o corpo atual (se fᵢ já tem raiz no corpo, ele não cresce). Assim 1/(1 + a + b) com (K, a, b) = compositum(x^3 - 2, x^2 - 5) racionaliza 1/(1 + ∛2 + √5). Diferente de splitfield(f·g), que contém todas as raízes. ¦ Field generated by one root of each irreducible fᵢ ∈ ℚ[x]: returns (K, a₁, a₂, …), with K = QQ[y] / (h), h monic, integral and irreducible, and aᵢ ∈ K a root of fᵢ. Builds the field like splitfield, adjoining at each step a root of a least-degree factor of fᵢ over the current field (if fᵢ already has a root in the field, it does not grow). So 1/(1 + a + b) with (K, a, b) = compositum(x^3 - 2, x^2 - 5) rationalizes 1/(1 + ∛2 + √5). Unlike splitfield(f·g), which contains all the roots. ¦ x = gen(QQ[x]); (K, a, b) = compositum(x^3 - 2, x^2 - 5); (K, a^3, b^2, 1/(1 + a + b)) ;; x = gen(QQ[x]); compositum(x^2 - 2, x^2 - 8) ;; x = gen(QQ[x]); (K, a, b, c) = compositum(x^2 - 2, x^2 - 3, x^2 - 5); deg(K) ¦ nf_elem_norm
 galoisgroup ¦ poly ¦ galoisgroup(f), galoisgroup(f, perms=true), galoisgroup(f, method="numeric") ¦ Grupo de Galois de f ∈ ℚ[x] como os automorfismos y ↦ ρ(y) do corpo de decomposição K = splitfield(f)[1]: a lista dos ρ ∈ K (as raízes de g em K), com a identidade y primeiro. σ(a) = lift(a)(ρ) aplica o automorfismo a a ∈ K. Com perms = true, devolve as permutações das raízes de splitfield(f) (σ(rₖ) = r_π(k)). Com method = "numeric", usa o corpo e as raízes de splitfield(f, method = "numeric"): é o caminho rápido para grupos grandes (S₅ em ~2 s com perms = true). ¦ Galois group of f ∈ ℚ[x] as the automorphisms y ↦ ρ(y) of the splitting field K = splitfield(f)[1]: the list of the ρ ∈ K (the roots of g in K), identity y first. σ(a) = lift(a)(ρ) applies the automorphism to a ∈ K. With perms = true, returns the permutations of the roots of splitfield(f) (σ(rₖ) = r_π(k)). With method = "numeric", uses the field and roots of splitfield(f, method = "numeric"): the fast route for large groups (S₅ in ~2 s with perms = true). ¦ x = gen(QQ[x]); galoisgroup(x^3 - 2) ;; x = gen(QQ[x]); galoisgroup(x^4 - 2, perms = true) ;; x = gen(QQ[x]); len(galoisgroup(x^5 - x - 1, method = "numeric", perms = true)) ¦ nf_elem_mul
 roots ¦ poly ¦ roots(p), roots(p, prec=…) ¦ Raízes distintas: complexas certificadas (isoladas rigorosamente) para ℤ/ℚ; numéricas para ℝ/ℂ; no próprio corpo para ℤ/pℤ, GF(q) e corpos de números (K[x], com multiplicidade). Aceita polinômios de R[x, y, …] que usem uma só variável, como uma resultante. ¦ Distinct roots: certified complex roots (rigorously isolated) over ℤ/ℚ; numerical over ℝ/ℂ; in the field itself over ℤ/pℤ, GF(q) and number fields (K[x], with multiplicity). Accepts polynomials of R[x, y, …] that use a single variable, such as a resultant. ¦ x = gen(ZZ[x]); roots(x^5 - x - 1) ;; x = gen(Zmod(13)[x]); roots(x^2 + 1) ;; (x, y) = gens(QQ[x, y]); K = QQ[y] / (y^6 + 108); roots(K[x](x^3 - 2)) ¦ arb_fmpz_poly_complex_roots acb_poly_find_roots fmpz_mod_poly_roots fq_default_poly_roots
 realroots ¦ poly ¦ realroots(p), realroots(p, prec=…) ¦ Raízes reais isoladas, em ordem crescente. ¦ Isolated real roots, in increasing order. ¦ x = gen(ZZ[x]); realroots(chebyshevt(7)) ¦ arb_fmpz_poly_complex_roots
